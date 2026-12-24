@@ -22,8 +22,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px
 [hidden]{display:none!important}
 </style></head>
 <body><main>
-<video id="film" playsinline webkit-playsinline autoplay preload="auto"></video>
-<div id="cover"><small id="status" class="sr-only" role="status">影片載入中…</small><button id="play" type="button" aria-label="播放賀卡（含音樂）" hidden>▶</button></div>
+<video id="film" playsinline webkit-playsinline preload="auto"></video>
+<div id="cover"><small id="status" class="sr-only" role="status">點一下開始播放（含音樂）</small><button id="play" type="button" aria-label="播放賀卡（含音樂）">▶</button></div>
 <button id="sound" type="button" aria-label="靜音" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="soundWaves" d="M15 9a4.5 4.5 0 0 1 0 6m2.5-9a8.5 8.5 0 0 1 0 12"/><path id="soundSlash" d="M15 9l6 6m0-6l-6 6" hidden/></svg></button>
 <details id="musicInfo" hidden><summary>音樂資訊</summary><p id="creditSong"></p><p><a id="creditSource" target="_blank" rel="noopener noreferrer">音源</a> · <a id="creditLicense" target="_blank" rel="noopener noreferrer"></a></p><p>節錄與淡入淡出處理</p></details>
 </main><script>
@@ -38,11 +38,11 @@ window.addEventListener('resize',fit);window.visualViewport?.addEventListener('r
 function freshSource(){return 'greeting.mp4?rev='+Date.now()}
 function showStart(message){if(started)return;cover.hidden=false;sound.hidden=true;status.classList.add('sr-only');status.hidden=false;status.textContent=message;btn.hidden=false;btn.textContent='▶';btn.setAttribute('aria-label','播放賀卡（含音樂）')}
 function playWithSound(){v.defaultMuted=false;v.muted=false;if(v.volume===0)try{v.volume=1}catch(e){}return v.play()}
-function requestPlay(){playWithSound().catch(e=>{if(v.error)return;showStart(e.name==='NotAllowedError'?'點一下開始播放（含音樂）':'請點擊播放')})}
+function requestPlay(){if(!started){btn.hidden=true;status.textContent='影片載入中…'}playWithSound().catch(e=>{if(v.error)return;showStart(e.name==='NotAllowedError'?'點一下開始播放（含音樂）':'請點擊播放')})}
 v.addEventListener('playing',()=>{started=true;cover.hidden=true;sound.hidden=false;musicInfo.hidden=!hasMusicCredit;v.style.display='block';updateSound();fit()});
 v.addEventListener('error',()=>{started=false;cover.hidden=false;sound.hidden=true;musicInfo.hidden=true;status.classList.remove('sr-only');status.hidden=false;status.textContent='影片載入失敗（'+(v.error?.code||'?')+'），請點擊重試。';btn.hidden=false;btn.textContent='↻';btn.setAttribute('aria-label','重試播放')});
 btn.onclick=e=>{e.stopPropagation();if(v.error){status.classList.add('sr-only');status.textContent='重新載入影片…';btn.hidden=true;btn.textContent='▶';btn.setAttribute('aria-label','播放賀卡（含音樂）');v.src=freshSource();v.load()}if(v.ended)v.currentTime=0;requestPlay()};
 cover.onclick=()=>{if(!v.error)requestPlay()};
 v.onclick=()=>{if(v.ended){v.currentTime=0;v.play().catch(()=>{})}else if(v.paused)v.play().catch(()=>{});else v.pause()};
-updateSound();v.src=freshSource();requestPlay();document.documentElement.dataset.player='fit-v10-black-loader';
+updateSound();v.src=freshSource();showStart('點一下開始播放（含音樂）');document.documentElement.dataset.player='fit-v11-tap-to-play';
 </script></body></html>
